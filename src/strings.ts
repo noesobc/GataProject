@@ -1,4 +1,8 @@
 export const strings = {
+  common: {
+    loading: 'Se încarcă',
+    retry: 'Încearcă din nou',
+  },
   login: {
     title: 'Intră în cont',
     submit: 'Intră',
@@ -19,11 +23,17 @@ export const strings = {
     chat: 'Chat',
     activity: 'Activitate',
   },
+  taskStatus: {
+    todo: 'De făcut',
+    doing: 'În lucru',
+    done: 'Gata',
+  },
   tasks: {
     listView: 'Listă',
     boardView: 'Tablă',
     demoTask: 'Sarcină de probă',
     add: 'Sarcină',
+    changeStatus: 'Schimbă starea',
   },
   chat: {
     title: 'Chat echipă',
@@ -34,5 +44,41 @@ export const strings = {
   profile: {
     title: 'Profilul meu',
     logOut: 'Ieși din cont',
+  },
+  // Temporary: demo data for the components preview screen.
+  componentsPreview: {
+    link: 'Componente',
+    diacritics: 'ă â î ș ț Ă Â Î Ș Ț',
+    createProject: 'Creează proiectul',
+    haveCode: 'Am un cod',
+    newProject: 'Proiect nou',
+    newSummary: 'Fă un rezumat nou',
+    back: 'Înapoi',
+    share: 'Distribuie codul',
+    more: 'Mai multe opțiuni',
+    projectName: 'Numele proiectului',
+    projectNameValue: 'Stație meteo IoT',
+    message: 'Mesaj',
+    messagePlaceholder: 'Scrie un mesaj',
+    code: 'Cod de invitație',
+    codeValue: 'K7M2',
+    codeError: 'Codul are 6 caractere.',
+    create: 'Creează',
+    joinWithCode: 'Intră cu un cod',
+    shortTask: 'Conectează senzorul',
+    longTask: 'Pregătește prezentarea finală pentru comisie, cu toate graficele și concluziile din capitolul patru',
+    cardTask: 'Desenează carcasa',
+    today: 'Azi',
+    date: '9 ian.',
+    subtasks: '2/4',
+    noSubtasks: '0/3',
+    dueDate: 'Termen: 22 ian.',
+    progress: '7 din 12 sarcini gata',
+    emptyTitle: 'Nicio sarcină încă',
+    emptyMessage: 'Adaugă prima sarcină și alege cine se ocupă de ea.',
+    emptyAction: 'Adaugă o sarcină',
+    errorTitle: 'Sarcinile nu s-au încărcat',
+    errorMessage: 'Verifică internetul și încearcă din nou.',
+    members: ['Ana', 'Radu', 'Ioana'],
   },
 } as const;
