@@ -12,7 +12,7 @@ export default function RootLayout() {
       <Stack.Screen name="project/[id]/index" options={{ title: strings.projectTabs.dashboard }} />
       <Stack.Screen name="project/[id]/tasks/index" options={{ title: strings.projectTabs.tasks }} />
       <Stack.Screen name="project/[id]/tasks/[taskId]" options={{ title: strings.taskDetail.title }} />
-      <Stack.Screen name="project/[id]/chat" options={{ title: strings.projectTabs.chat }} />
+      <Stack.Screen name="project/[id]/chat" options={{ title: strings.chat.title }} />
       <Stack.Screen name="project/[id]/activity" options={{ title: strings.projectTabs.activity }} />
     </Stack>
   );

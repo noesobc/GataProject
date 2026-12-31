@@ -8,10 +8,10 @@ export const strings = {
     demoProject: 'Proiect de probă',
     haveCode: 'Am un cod',
     newProject: 'Proiect nou',
-    profile: 'Profil',
+    profile: 'Profilul meu',
   },
   newProject: {
-    title: 'Proiect nou',
+    title: 'Adaugă un proiect',
   },
   projectTabs: {
     dashboard: 'Panou',
@@ -21,15 +21,18 @@ export const strings = {
   },
   tasks: {
     listView: 'Listă',
-    boardView: 'Tablou',
+    boardView: 'Tablă',
     demoTask: 'Sarcină de probă',
     add: 'Sarcină',
+  },
+  chat: {
+    title: 'Chat echipă',
   },
   taskDetail: {
     title: 'Sarcină',
   },
   profile: {
-    title: 'Profil',
+    title: 'Profilul meu',
     logOut: 'Ieși din cont',
   },
 } as const;
