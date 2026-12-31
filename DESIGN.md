@@ -1,0 +1,138 @@
+# DESIGN.md
+
+Design reference for Gata, a mobile workspace for group projects. Read this file before creating or changing any screen.
+
+Screenshots of every screen are in `docs/design/`. If a screenshot and this file disagree, this file wins.
+
+## Rules
+
+1. Colors, sizes and radii come from `src/theme.ts`. Do not hardcode values in screens.
+2. Use the components in `src/components`. Add a new one only when two screens need it.
+3. User-facing text is in Romanian and lives in `src/strings.ts`, with English keys. Use ș and ț with a comma below, never ş and ţ. Everything else is in English.
+4. Minimum touch target: 48 x 48. Icon-only buttons need an `accessibilityLabel`, in Romanian.
+5. A task state must be recognizable by shape, not only by color.
+6. Every list handles three extra states: loading, empty and error.
+7. No gradients, no shadows and no emoji in the interface. Dark mode only.
+8. Do not add screens, buttons or options that are not described here.
+
+## Tokens
+
+Copy this block into `src/theme.ts`.
+
+```ts
+export const colors = {
+  bg: '#0E0D14',       // screen background
+  surface: '#1C1A27',  // cards, rows, bottom bar
+  raised: '#292637',   // text fields and cards inside a board column
+  line: '#3A364B',     // soft borders and loading blocks
+  text: '#F5F3FC',     // main text
+  muted: '#A8A3BD',    // secondary text, only on bg, surface or raised
+  primary: '#DCCFFB',  // primary button and active option, with ink text
+  ink: '#17152B',      // text and marks on any light color
+  white: '#FFFFFF',    // avatars and icon buttons on a project color
+  doing: '#FFCF4A',    // "in progress" state
+  error: '#FF9D8F',
+} as const;
+
+// Chosen when creating a project. Tints its card and its dashboard.
+export const projectColors = {
+  sky: '#BFE3F5',
+  peach: '#FFD0C2',
+  lilac: '#DCCFFB',
+  mint: '#C5EBD3',
+  lemon: '#FBE7A1',
+} as const;
+
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
+
+export const radius = { check: 9, pill: 10, field: 16, button: 18, row: 20, card: 28, sheet: 32, round: 999 } as const;
+
+export const fonts = {
+  title: 'BricolageGrotesque_700Bold',
+  body: 'Figtree_400Regular',
+  medium: 'Figtree_500Medium',
+  strong: 'Figtree_600SemiBold',
+} as const;
+
+export const type = {
+  number: { fontFamily: fonts.title, fontSize: 92, lineHeight: 100 },  // dashboard percentage
+  screen: { fontFamily: fonts.title, fontSize: 32, lineHeight: 38 },   // screen title
+  header: { fontFamily: fonts.title, fontSize: 24, lineHeight: 30 },   // title next to a back button
+  section: { fontFamily: fonts.title, fontSize: 20, lineHeight: 26 },
+  item: { fontFamily: fonts.strong, fontSize: 16, lineHeight: 21 },    // task title
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23 },
+  button: { fontFamily: fonts.strong, fontSize: 17, lineHeight: 22 },
+  label: { fontFamily: fonts.strong, fontSize: 14, lineHeight: 20 },
+  meta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },      // dates and details
+} as const;
+```
+
+Install the fonts with `@expo-google-fonts/bricolage-grotesque` and `@expo-google-fonts/figtree`. Check on a real phone that ă, â, î, ș and ț render correctly.
+
+Two color rules:
+
+- On `bg`, `surface` and `raised`, text is `text` or `muted`.
+- On `primary`, `doing` and the project colors, text and icons are `ink`. Never `text` or `muted`.
+
+In `app.json`, set `userInterfaceStyle` to `dark` and the splash background to `#0E0D14`. Status bar icons are light, except on Login and Dashboard, which have a light color at the top and need dark icons.
+
+## Task states
+
+| Database value | Label | Mark |
+|---|---|---|
+| `todo` | De făcut | 26 x 26 square, radius 9, 2 px `text` border, no fill |
+| `doing` | În lucru | Same square filled with `doing`, no border |
+| `done` | Gata | Same square filled with `text`, with an `ink` check mark |
+
+Tapping the mark moves the task to the next state: `todo`, `doing`, `done`, then back to `todo`.
+
+## Components
+
+| Component | Description |
+|---|---|
+| `Button` | Height 56, radius 18, full width. `primary`: `primary` fill, `ink` text. `secondary`: no fill, 2 px border and text in `text`. `onColor`: `ink` fill, white text, for use on a light color. While waiting it shows a spinner and cannot be pressed |
+| `IconButton` | 48 x 48, radius 16, `surface` fill, `text` icon. On a project color: white fill, `ink` icon |
+| `TextField` | Label above (`label`), height 52, radius 16, `raised` fill, no border, placeholder in `muted`. On error: 2 px `error` border and the message below |
+| `Segmented` | `surface` box, radius 18, inner padding 4. Active option: `primary` fill, `ink` text. In the task detail, the active option uses `primary` (`todo`), `doing` (`doing`) or `text` (`done`), with `ink` text |
+| `TaskMark` | The state mark from the table above, inside a 48 px touch target |
+| `TaskRow` | `surface` row, radius 20. `TaskMark`, title, due date, completed subtasks and avatar |
+| `TaskCard` | `raised` card for the board view, radius 20, inner padding 16 |
+| `ProgressPills` | Always on a light color. One block per task, in order: done (`ink`), in progress (`doing` with an `ink` border) and to do (`ink` border only). Gap 5. Height 28 in the project list, 44 on the dashboard. Above 20 tasks, use a single bar with the three parts |
+| `Avatar` | Circle with the initial in `ink`. On a project color: white fill. Elsewhere: one of `projectColors` or `doing`, fixed per user |
+| `ProjectCard` | Filled with the project color, radius 28, inner padding 20, `ink` text. Name, due date, avatars, `ProgressPills` and the text "7 din 12 sarcini gata" |
+| `ListState` | Loading: three rows in `line`. Empty: title, one sentence and a button. Error: title, one sentence and "Încearcă din nou" |
+
+The bottom bar has four tabs with icon and text: Panou, Sarcini, Chat and Activitate. Its background is `surface`. The active tab has an `ink` icon on a 56 x 32 `primary` block with radius 12. It only appears inside a project.
+
+Icons come from `lucide-react-native`, size 22, stroke 2. It depends on `react-native-svg`, so install that too.
+
+## Screens
+
+Side margins are 20. Respect the safe areas with `react-native-safe-area-context`. The screenshots do not show the phone's status bar.
+
+| No. | Screen | Route | Screenshot | Content |
+|---|---|---|---|---|
+| 1 | Login | `/login` | `01-login.png` | Top half in `lilac` with the app name and the blocks. `bg` sheet with e-mail, password and "Intră". "Creează unul" switches the same form to sign-up and adds the name field |
+| 2 | Projects | `/` | `02-projects.png` | List of `ProjectCard`. At the bottom, "Am un cod" and "Proiect nou". The avatar opens the profile |
+| 3 | Add project | `/project/new` | `03-add-project.png` | `Segmented` with "Creează" (name, description, due date, color) and "Intră cu un cod" (6-character uppercase field). "Am un cod" opens the second option |
+| 4 | Dashboard | `/project/[id]` | `04-dashboard.png` | Project color background with the percentage and `ProgressPills`. `bg` sheet with the 3 tasks due soonest, the members and the invite code to share. The menu lets the user edit, leave or delete the project |
+| 5 | Tasks, list | `/project/[id]/tasks` | `05-tasks-list.png` | Groups În lucru, De făcut and Gata, with Gata collapsed. Filter "Toate" or "Ale mele". Floating button "Sarcină" |
+| 6 | Tasks, board | same route | `06-tasks-board.png` | Three 286 px `surface` columns that scroll horizontally. Column headers: `lilac`, `lemon` and `mint`, with `ink` text. A task changes column from its detail screen; there is no drag and drop. Columns cannot be edited |
+| 7 | Task detail | `/project/[id]/tasks/[taskId]` | `07-task-detail.png` | Title, state, assignee, due date, description and subtasks. "Salvează" fixed at the bottom. The menu lets the user delete the task, with confirmation. Also used to create a task |
+| 8 | Team chat | `/project/[id]/chat` | `08-team-chat.png` | Own messages in `mint` with `ink` text, on the right. Other messages in `surface`, on the left. A failed message has a dashed `mint` border and "Netrimis. Reîncearcă" in `error` |
+| 9 | Activity | `/project/[id]/activity` | `09-activity.png` | `lilac` card with the latest AI summary, its time and "Fă un rezumat nou" (`onColor` button). Below, the history grouped by day. It records four things: creating a task, changing its state, deleting it and joining the project |
+| 10 | Profile | `/profile` | `10-profile.png` | Editable name, fixed e-mail, "Salvează" and "Ieși din cont" |
+
+The chosen view, filter and segmented options are kept while the app is open.
+
+## Interface text (Romanian)
+
+- Short sentences, informal second person: "Adaugă prima sarcină".
+- A button says what it does: "Creează proiectul", not "OK".
+- An error says what to do: "Verifică internetul și încearcă din nou."
+- Dates: "Azi", "Mâine", "Ieri"; otherwise "9 ian.". Times use the 24-hour format.
+- Plurals: "1 sarcină", "7 sarcini", "20 de sarcini".
+
+## Out of scope for version 1.0
+
+In-app documents, customizable columns, drag and drop, calendar view, priorities, files in chat, push notifications, light mode and other languages.
