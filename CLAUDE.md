@@ -67,4 +67,6 @@ Business rules (progress percentage, next state, plurals) are plain functions in
 7. Stop any server you started.
 8. Explain in a few lines what each new file does and how to check every criterion on the phone.
 
+Pull request descriptions are short: one sentence with what changed, a few bullets with the main changes and any decision worth knowing. No checklists, no acceptance criteria and no test reports. Tasks are tracked outside the repository.
+
 Write comments only where the reason is not obvious from the code.
