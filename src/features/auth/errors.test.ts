@@ -24,6 +24,13 @@ describe('authErrorKey', () => {
     expect(authErrorKey(new AuthApiError('Rate limit', 429, 'over_request_rate_limit'))).toBe('tooManyRequests');
   });
 
+  it('treats any rate limit as too many attempts', () => {
+    expect(authErrorKey(new AuthApiError('Email rate limit', 429, 'over_email_send_rate_limit'))).toBe(
+      'tooManyRequests',
+    );
+    expect(authErrorKey(new AuthApiError('Rate limit', 429, undefined))).toBe('tooManyRequests');
+  });
+
   it('recognises a missing connection', () => {
     expect(authErrorKey(new AuthRetryableFetchError('Network request failed', 0))).toBe('network');
     expect(authErrorKey(new TypeError('Network request failed'))).toBe('network');

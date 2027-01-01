@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { logAuthError } from '@/features/auth/errors';
 import { supabase } from '@/lib/supabase';
 
 export type Profile = { id: string; name: string };
@@ -33,5 +34,6 @@ export function useUpdateProfileName(userId: string) {
       return data;
     },
     onSuccess: (profile) => queryClient.setQueryData(profileKey(userId), profile),
+    onError: (error) => logAuthError('updateName', error),
   });
 }

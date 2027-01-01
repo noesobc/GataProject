@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 
+import { logAuthError } from '@/features/auth/errors';
 import { cleanSignIn, cleanSignUp, type SignInValues, type SignUpValues } from '@/features/auth/validation';
 import { supabase } from '@/lib/supabase';
 
@@ -11,6 +12,7 @@ export function useSignIn() {
       const { error } = await supabase.auth.signInWithPassword(cleanSignIn(values));
       if (error) throw error;
     },
+    onError: (error) => logAuthError('signIn', error),
   });
 }
 
@@ -22,6 +24,7 @@ export function useSignUp() {
       const { error } = await supabase.auth.signUp({ email, password, options: { data: { name } } });
       if (error) throw error;
     },
+    onError: (error) => logAuthError('signUp', error),
   });
 }
 
@@ -35,5 +38,6 @@ export function useSignOut() {
       const { data } = await supabase.auth.getSession();
       if (data.session) throw error;
     },
+    onError: (error) => logAuthError('signOut', error),
   });
 }
