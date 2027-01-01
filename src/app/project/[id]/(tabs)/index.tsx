@@ -2,11 +2,12 @@ import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ChevronLeft, Ellipsis, Share as ShareIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AvatarStack } from '@/components/AvatarStack';
 import { Button } from '@/components/Button';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { IconButton } from '@/components/IconButton';
 import { ListState } from '@/components/ListState';
 import { useCurrentUser } from '@/features/auth/session';
@@ -17,6 +18,8 @@ import { strings } from '@/strings';
 import { colors, projectColors, radius, space, type } from '@/theme';
 
 const backToProjects = () => router.dismissTo('/');
+
+type Confirming = 'leave' | 'delete';
 
 export default function DashboardScreen() {
   const user = useCurrentUser();
@@ -34,6 +37,8 @@ function Dashboard({ projectId, userId }: { projectId: string; userId: string })
   // while the screen closes.
   const closing = leave.isSuccess || remove.isSuccess;
   const project = useProject(projectId, { enabled: !closing });
+  // The kind outlives 'open', so the texts do not change while the dialog fades out.
+  const [confirm, setConfirm] = useState<{ kind: Confirming; open: boolean }>({ kind: 'leave', open: false });
 
   if (closing) return <View style={styles.blank} />;
 
@@ -72,39 +77,45 @@ function Dashboard({ projectId, userId }: { projectId: string; userId: string })
     );
   }
 
-  const confirm = (kind: 'leave' | 'delete') => {
-    const mutation = kind === 'leave' ? leave : remove;
-    const texts =
-      kind === 'leave'
-        ? { title: strings.dashboard.leaveTitle, message: strings.dashboard.leaveMessage, confirm: strings.dashboard.leaveConfirm, error: strings.dashboard.leaveError }
-        : { title: strings.dashboard.deleteTitle, message: strings.dashboard.deleteMessage, confirm: strings.dashboard.deleteConfirm, error: strings.dashboard.deleteError };
+  const mutation = confirm.kind === 'delete' ? remove : leave;
+  const texts =
+    confirm.kind === 'delete'
+      ? { title: strings.dashboard.deleteTitle, message: strings.dashboard.deleteMessage, confirm: strings.dashboard.deleteConfirm }
+      : { title: strings.dashboard.leaveTitle, message: strings.dashboard.leaveMessage, confirm: strings.dashboard.leaveConfirm };
 
-    Alert.alert(texts.title, texts.message, [
-      { text: strings.dashboard.cancel, style: 'cancel' },
-      {
-        text: texts.confirm,
-        style: 'destructive',
-        onPress: () =>
-          mutation.mutate(undefined, {
-            onSuccess: backToProjects,
-            onError: (error) => {
-              Alert.alert(texts.error, strings.projectErrors[projectErrorKey(error)]);
-              // If the project is gone, the screen switches to its explanation.
-              project.refetch();
-            },
-          }),
-      },
-    ]);
+  const openConfirm = (kind: Confirming) => {
+    leave.reset();
+    remove.reset();
+    setConfirm({ kind, open: true });
+  };
+
+  const cancelConfirm = () => {
+    // After a failure the project may be gone: reloading shows its explanation.
+    if (mutation.isError) project.refetch();
+    setConfirm((current) => ({ ...current, open: false }));
   };
 
   return (
-    <ProjectDashboard
-      project={project.data}
-      isOwner={project.data.ownerId === userId}
-      darkStatusBar={focused}
-      onLeave={() => confirm('leave')}
-      onDelete={() => confirm('delete')}
-    />
+    <>
+      <ProjectDashboard
+        project={project.data}
+        isOwner={project.data.ownerId === userId}
+        darkStatusBar={focused}
+        onLeave={() => openConfirm('leave')}
+        onDelete={() => openConfirm('delete')}
+      />
+      <ConfirmDialog
+        visible={confirm.open}
+        title={texts.title}
+        message={texts.message}
+        confirmLabel={texts.confirm}
+        destructive
+        loading={mutation.isPending}
+        error={mutation.isError ? strings.projectErrors[projectErrorKey(mutation.error)] : undefined}
+        onConfirm={() => mutation.mutate(undefined, { onSuccess: backToProjects })}
+        onCancel={cancelConfirm}
+      />
+    </>
   );
 }
 
@@ -124,7 +135,7 @@ function ProjectDashboard({ project, isOwner, darkStatusBar, onLeave, onDelete }
     Share.share({ message: strings.dashboard.shareMessage(project.name, project.inviteCode) }).catch(() => undefined);
   };
 
-  // Closes the menu first, so the confirmation is not drawn under it.
+  // Closes the menu first, so the confirmation dialog is not drawn under it.
   const fromMenu = (action: () => void) => () => {
     setMenuOpen(false);
     action();
@@ -204,7 +215,7 @@ function ProjectMenu({ visible, isOwner, onClose, onEdit, onLeave, onDelete }: P
           ) : (
             <Button label={strings.dashboard.leave} variant="secondary" onPress={onLeave} />
           )}
-          <Button label={strings.dashboard.cancel} onPress={onClose} />
+          <Button label={strings.common.cancel} onPress={onClose} />
         </View>
       </View>
     </Modal>

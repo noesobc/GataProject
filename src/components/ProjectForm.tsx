@@ -170,6 +170,9 @@ const styles = StyleSheet.create({
     height: FIELD_HEIGHT,
     borderRadius: radius.field,
     backgroundColor: colors.raised,
+    // Same invisible 2 px border as TextField, so the text lines up with the other fields.
+    borderWidth: 2,
+    borderColor: colors.raised,
     paddingHorizontal: space.lg,
     justifyContent: 'center',
   },
