@@ -37,7 +37,7 @@ Scan the QR code shown in the terminal with Expo Go. The phone and the computer 
 
 ## Environment variables
 
-Listed in `.env.example`. Only public values belong in `.env`, because every `EXPO_PUBLIC_` variable ends up in the app bundle. The Gemini key and the Supabase service role key live in Supabase secrets. Never commit `.env`.
+Listed in `.env.example`. Only public values belong in `.env`, because every `EXPO_PUBLIC_` variable ends up in the app bundle. The Gemini key and the Supabase secret key live in Supabase secrets. Never commit `.env`.
 
 ## Structure
 

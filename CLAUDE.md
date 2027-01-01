@@ -52,7 +52,7 @@ Business rules (progress percentage, next state, plurals) are plain functions in
 ## Security
 
 - Row Level Security is on for every table. Someone who is not a member of a project cannot read or write any of its data.
-- The app only holds the public Supabase key. The Gemini key and the service role key live in Supabase secrets.
+- The app only holds the public Supabase key. The Gemini key and the Supabase secret key live in Supabase secrets.
 - Never commit `.env`. Keep `.env.example` up to date, without real values.
 - Database changes are always a new migration. Never edit one that has already been applied.
 
