@@ -33,7 +33,8 @@ export function BottomBar({ items, activeKey, onSelect }: BottomBarProps) {
             onPress={() => onSelect(key)}
             style={styles.item}
           >
-            <View style={[styles.iconBlock, active && styles.iconBlockActive]}>
+            {/* Never flattened: a flattened view that gets its fill later loses the rounded corners on Android. */}
+            <View collapsable={false} style={[styles.iconBlock, active && styles.iconBlockActive]}>
               <Icon size={22} strokeWidth={2} color={active ? colors.ink : colors.muted} />
             </View>
             <Text style={[styles.label, active && styles.labelActive]}>{label}</Text>

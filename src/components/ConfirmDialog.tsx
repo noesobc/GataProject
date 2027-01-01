@@ -17,6 +17,8 @@ type ConfirmDialogProps = {
   loading?: boolean;
   // Shown inside the dialog, which stays open so the user can try again.
   error?: string;
+  // Replaces "Anulează" when it could be read as the same thing as the action.
+  cancelLabel?: string;
 };
 
 export function ConfirmDialog({
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   destructive = false,
   loading = false,
   error,
+  cancelLabel = strings.common.cancel,
 }: ConfirmDialogProps) {
   const cancel = () => {
     if (!loading) onCancel();
@@ -62,7 +65,7 @@ export function ConfirmDialog({
               loading={loading}
               onPress={onConfirm}
             />
-            <Button label={strings.common.cancel} variant="secondary" disabled={loading} onPress={cancel} />
+            <Button label={cancelLabel} variant="secondary" disabled={loading} onPress={cancel} />
           </View>
         </View>
       </View>

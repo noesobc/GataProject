@@ -14,6 +14,7 @@ import { useCurrentUser } from '@/features/auth/session';
 import { useSignOut } from '@/features/auth/useAuth';
 import { useProfile, useUpdateProfileName, type Profile } from '@/features/auth/useProfile';
 import { validateName, type FieldError } from '@/features/auth/validation';
+import { loadErrorMessage } from '@/features/errors';
 import { strings } from '@/strings';
 import { colors, radius, space, type } from '@/theme';
 
@@ -46,7 +47,7 @@ function ProfileContent({ userId, email }: { userId: string; email: string }) {
             <ListState
               state="error"
               title={strings.profile.loadErrorTitle}
-              message={strings.profile.loadErrorMessage}
+              message={loadErrorMessage(profile.error)}
               onRetry={() => profile.refetch()}
             />
           ) : null}

@@ -12,6 +12,7 @@ import { avatarColor } from '@/features/auth/avatarColor';
 import { useCurrentUser } from '@/features/auth/session';
 import { useProfile } from '@/features/auth/useProfile';
 import { formatDay } from '@/features/dates';
+import { loadErrorMessage } from '@/features/errors';
 import { progressLabel } from '@/features/projects/progress';
 import { useProjects, type ProjectSummary } from '@/features/projects/useProjects';
 import { strings } from '@/strings';
@@ -62,7 +63,7 @@ function ProjectsContent({ userId }: { userId: string }) {
       <ListState
         state="error"
         title={strings.projects.loadErrorTitle}
-        message={strings.projects.loadErrorMessage}
+        message={loadErrorMessage(projects.error)}
         onRetry={() => projects.refetch()}
       />
     );

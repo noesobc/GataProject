@@ -1,11 +1,9 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { DateField } from '@/components/DateField';
 import { TextField } from '@/components/TextField';
-import { formatFieldDate, parseDateString, toDateString } from '@/features/dates';
 import {
   cleanProject,
   validateProject,
@@ -51,14 +49,6 @@ export function ProjectForm({ initialValues = emptyValues, submitLabel, note, lo
     onSubmit(cleanProject(values));
   };
 
-  const pickDate = () => {
-    DateTimePickerAndroid.open({
-      value: values.dueDate ? parseDateString(values.dueDate) : new Date(),
-      mode: 'date',
-      onValueChange: (_event, date) => change('dueDate', toDateString(date)),
-    });
-  };
-
   return (
     <View style={styles.form}>
       <View style={styles.card}>
@@ -79,33 +69,13 @@ export function ProjectForm({ initialValues = emptyValues, submitLabel, note, lo
           returnKeyType="done"
         />
 
-        <View style={styles.field}>
-          <Text style={styles.label}>{strings.newProject.dueDate}</Text>
-          <View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${strings.newProject.dueDate}: ${
-                values.dueDate ? formatFieldDate(values.dueDate) : strings.newProject.chooseDate
-              }`}
-              onPress={pickDate}
-              style={[styles.dateInput, values.dueDate ? styles.dateInputWithClear : null]}
-            >
-              <Text style={[type.body, { color: values.dueDate ? colors.text : colors.muted }]}>
-                {values.dueDate ? formatFieldDate(values.dueDate) : strings.newProject.chooseDate}
-              </Text>
-            </Pressable>
-            {values.dueDate ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={strings.newProject.clearDate}
-                onPress={() => change('dueDate', null)}
-                style={styles.clear}
-              >
-                <X size={22} strokeWidth={2} color={colors.muted} />
-              </Pressable>
-            ) : null}
-          </View>
-        </View>
+        <DateField
+          label={strings.newProject.dueDate}
+          value={values.dueDate}
+          onChange={(date) => change('dueDate', date)}
+          placeholder={strings.newProject.chooseDate}
+          clearLabel={strings.newProject.clearDate}
+        />
 
         <View style={styles.field}>
           <Text style={styles.label}>{strings.newProject.color}</Text>
@@ -143,9 +113,6 @@ export function ProjectForm({ initialValues = emptyValues, submitLabel, note, lo
   );
 }
 
-const FIELD_HEIGHT = 52;
-const CLEAR_SIZE = 48;
-const CLEAR_INSET = (FIELD_HEIGHT - CLEAR_SIZE) / 2;
 const SWATCH_SIZE = 52;
 
 const styles = StyleSheet.create({
@@ -165,29 +132,6 @@ const styles = StyleSheet.create({
   label: {
     ...type.label,
     color: colors.text,
-  },
-  dateInput: {
-    height: FIELD_HEIGHT,
-    borderRadius: radius.field,
-    backgroundColor: colors.raised,
-    // Same invisible 2 px border as TextField, so the text lines up with the other fields.
-    borderWidth: 2,
-    borderColor: colors.raised,
-    paddingHorizontal: space.lg,
-    justifyContent: 'center',
-  },
-  dateInputWithClear: {
-    paddingRight: CLEAR_SIZE + CLEAR_INSET,
-  },
-  clear: {
-    position: 'absolute',
-    top: CLEAR_INSET,
-    right: CLEAR_INSET,
-    width: CLEAR_SIZE,
-    height: CLEAR_SIZE,
-    borderRadius: radius.field,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   colors: {
     flexDirection: 'row',
