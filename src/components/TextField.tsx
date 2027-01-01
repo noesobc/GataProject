@@ -17,7 +17,7 @@ const TOGGLE_SIZE = 48;
 // Inner width of the 2 px border, so the 48 x 48 button fits inside the 52 px field.
 const TOGGLE_INSET = 2;
 
-export function TextField({ label, error, passwordToggle = false, secureTextEntry, ...inputProps }: TextFieldProps) {
+export function TextField({ label, error, passwordToggle = false, secureTextEntry, multiline = false, ...inputProps }: TextFieldProps) {
   const [visible, setVisible] = useState(false);
   const ToggleIcon = visible ? EyeOff : Eye;
 
@@ -30,7 +30,14 @@ export function TextField({ label, error, passwordToggle = false, secureTextEntr
           placeholderTextColor={colors.muted}
           selectionColor={colors.primary}
           secureTextEntry={passwordToggle ? !visible : secureTextEntry}
-          style={[type.body, styles.input, passwordToggle && styles.inputWithToggle, error ? styles.inputError : null]}
+          multiline={multiline}
+          style={[
+            type.body,
+            styles.input,
+            multiline ? styles.multiline : styles.singleLine,
+            passwordToggle && styles.inputWithToggle,
+            error ? styles.inputError : null,
+          ]}
           {...inputProps}
         />
         {passwordToggle ? (
@@ -58,13 +65,21 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   input: {
-    height: 52,
     borderRadius: radius.field,
     backgroundColor: colors.raised,
     borderWidth: 2,
     borderColor: colors.raised,
     paddingHorizontal: space.lg,
     color: colors.text,
+  },
+  singleLine: {
+    height: 52,
+  },
+  // Grows with the text, starting at two field heights.
+  multiline: {
+    minHeight: 104,
+    paddingVertical: space.md,
+    textAlignVertical: 'top',
   },
   // Long text scrolls before reaching the button instead of running under it.
   inputWithToggle: {

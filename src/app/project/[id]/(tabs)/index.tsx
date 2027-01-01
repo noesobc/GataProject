@@ -2,10 +2,11 @@ import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ChevronLeft, Ellipsis, Share as ShareIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AvatarStack } from '@/components/AvatarStack';
+import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { IconButton } from '@/components/IconButton';
@@ -197,28 +198,16 @@ type ProjectMenuProps = {
 
 // Members edit and leave; only the owner deletes, and the owner cannot leave.
 function ProjectMenu({ visible, isOwner, onClose, onEdit, onLeave, onDelete }: ProjectMenuProps) {
-  const insets = useSafeAreaInsets();
-
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.menuRoot}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={strings.dashboard.closeMenu}
-          onPress={onClose}
-          style={styles.backdrop}
-        />
-        <View style={[styles.menu, { paddingBottom: insets.bottom + space.xl }]}>
-          <Button label={strings.dashboard.edit} variant="secondary" onPress={onEdit} />
-          {isOwner ? (
-            <Button label={strings.dashboard.delete} variant="secondary" onPress={onDelete} />
-          ) : (
-            <Button label={strings.dashboard.leave} variant="secondary" onPress={onLeave} />
-          )}
-          <Button label={strings.common.cancel} onPress={onClose} />
-        </View>
-      </View>
-    </Modal>
+    <BottomSheet visible={visible} onClose={onClose} closeLabel={strings.dashboard.closeMenu}>
+      <Button label={strings.dashboard.edit} variant="secondary" onPress={onEdit} />
+      {isOwner ? (
+        <Button label={strings.dashboard.delete} variant="secondary" onPress={onDelete} />
+      ) : (
+        <Button label={strings.dashboard.leave} variant="secondary" onPress={onLeave} />
+      )}
+      <Button label={strings.common.cancel} onPress={onClose} />
+    </BottomSheet>
   );
 }
 
@@ -291,21 +280,5 @@ const styles = StyleSheet.create({
     ...type.section,
     color: colors.text,
     letterSpacing: 4,
-  },
-  menuRoot: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: colors.bg,
-    opacity: 0.7,
-  },
-  menu: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.sheet,
-    borderTopRightRadius: radius.sheet,
-    padding: space.xl,
-    gap: space.md,
   },
 });

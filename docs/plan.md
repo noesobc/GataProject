@@ -58,7 +58,7 @@ S is one working session and M is two. A task can start when the tasks it depend
 | T15 | 8 Jan | AI summary (CF8) | The button returns a summary in Romanian based on tasks and events. The key is only on the server. If the AI fails, the app says so and keeps the previous summary. `npm run test:permissions` checks real rows in `ai_summaries` | T14 | M |
 | T16 | 8-9 Jan | Written documentation, ch. 5 and 6 | Navigation, components, tables, permissions, real time and AI, with real code fragments | T15 | M |
 | T17 | 9 Jan | Testing and polish | Every CF has a tested case with its result. Two phones complete the whole flow. The 10 screens match `DESIGN.md` | T15 | M |
-| T18 | 10 Jan | Final APK and demo | The APK is in GitHub Releases, tagged v1.0. There are two accounts, a sample project and a rehearsed script | T17 | S |
+| T18 | 10 Jan | Final APK and demo | The APK is in GitHub Releases, tagged v1.0. There are two accounts, a sample project and a rehearsed script. The screenshots of every screen, taken with this APK, are in `docs/evidence` | T17 | S |
 | T19 | 10 Jan | Written documentation, ch. 7 to 10 and PDF | Tests, user manual with screenshots, limitations and APA bibliography. Every cited figure number is correct | T16, T17 | M |
 | T20 | 11 Jan | Delivery | The PDF, the repository link and the APK have been sent | T18, T19 | S |
 
@@ -72,4 +72,6 @@ If the tasks up to T12 are not done on 6 January, the board view is dropped firs
 - Everything in the repository is in English; only interface text is in Romanian, in `src/strings.ts`.
 - There are no keys in the code.
 - The developer has read the diff and can explain what each file does.
-- The pull request is merged and the screenshots are in `docs/evidence`.
+- The pull request is merged.
+
+Screenshots are taken only once, with the final APK, in T18. Earlier tasks do not add screenshots.

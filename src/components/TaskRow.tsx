@@ -10,7 +10,8 @@ type TaskRowProps = {
   title: string;
   status: TaskStatus;
   onPress: () => void;
-  onStatusPress: () => void;
+  // Without it the mark only shows the state.
+  onStatusPress?: () => void;
   dueLabel?: string;
   subtasksLabel?: string;
   assignee?: { name: string; color: string };
