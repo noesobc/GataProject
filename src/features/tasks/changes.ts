@@ -15,3 +15,8 @@ export function changedTaskFields(base: TaskFormValues, current: TaskFormValues)
 export function hasTaskChanges(base: TaskFormValues, current: TaskFormValues): boolean {
   return Object.keys(changedTaskFields(base, current)).length > 0;
 }
+
+// Also counts the text written in the new subtask field but not added yet: leaving would lose it.
+export function hasUnsavedChanges(base: TaskFormValues, current: TaskFormValues, pendingSubtask: string): boolean {
+  return hasTaskChanges(base, current) || pendingSubtask.trim().length > 0;
+}

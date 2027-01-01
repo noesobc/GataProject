@@ -166,6 +166,7 @@ export const strings = {
     subtasks: 'Subsarcini',
     subtasksProgress: (done: number, total: number) => `${done} din ${total}`,
     addSubtask: 'Adaugă o subsarcină',
+    addSubtaskButton: 'Adaugă subsarcina',
     deleteSubtask: (title: string) => `Șterge subsarcina „${title}”`,
     create: 'Creează sarcina',
     save: 'Salvează',
@@ -178,6 +179,7 @@ export const strings = {
     discardTitle: 'Renunți la modificări?',
     discardMessage: 'Ce ai schimbat în sarcină nu s-a salvat.',
     discardConfirm: 'Renunță',
+    keepEditing: 'Continuă editarea',
     loadErrorTitle: 'Sarcina nu s-a încărcat',
   },
   taskUnavailable: {

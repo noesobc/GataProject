@@ -1,4 +1,4 @@
-import { changedTaskFields, hasTaskChanges } from './changes';
+import { changedTaskFields, hasTaskChanges, hasUnsavedChanges } from './changes';
 import { emptyTaskValues, type TaskFormValues } from './validation';
 
 const base: TaskFormValues = {
@@ -46,5 +46,20 @@ describe('changedTaskFields', () => {
     expect(hasTaskChanges(emptyTaskValues, { ...emptyTaskValues, title: '  ' })).toBe(false);
     expect(hasTaskChanges(emptyTaskValues, { ...emptyTaskValues, title: 'T' })).toBe(true);
     expect(hasTaskChanges(emptyTaskValues, { ...emptyTaskValues, status: 'doing' })).toBe(true);
+  });
+});
+
+describe('hasUnsavedChanges', () => {
+  it('counts text in the new subtask field as a change, even with no other change', () => {
+    expect(hasUnsavedChanges(base, { ...base }, 'Lipește firele')).toBe(true);
+  });
+
+  it('ignores a subtask field with only spaces', () => {
+    expect(hasUnsavedChanges(base, { ...base }, '')).toBe(false);
+    expect(hasUnsavedChanges(base, { ...base }, '   ')).toBe(false);
+  });
+
+  it('still counts the changed fields', () => {
+    expect(hasUnsavedChanges(base, { ...base, status: 'done' }, '')).toBe(true);
   });
 });

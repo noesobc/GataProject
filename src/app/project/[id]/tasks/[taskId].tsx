@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { Check, ChevronLeft, Ellipsis, Plus, X } from 'lucide-react-native';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,7 +17,7 @@ import { avatarColor } from '@/features/auth/avatarColor';
 import { isNetworkError, loadErrorMessage } from '@/features/errors';
 import { useProjectId } from '@/features/projects/projectId';
 import { useProject, type Member } from '@/features/projects/useProjects';
-import { changedTaskFields, hasTaskChanges } from '@/features/tasks/changes';
+import { changedTaskFields, hasUnsavedChanges } from '@/features/tasks/changes';
 import { taskErrorKey } from '@/features/tasks/errors';
 import type { TaskStatus } from '@/features/tasks/status';
 import {
@@ -145,6 +145,8 @@ function TaskEditor({ projectId, task, onGone }: TaskEditorProps) {
   const create = useCreateTask(projectId);
   const update = useUpdateTask(projectId, task?.id ?? '');
   const remove = useDeleteTask(projectId, task?.id ?? '');
+  // Only used when the task exists: a new task has no subtasks yet.
+  const draft = useSubtaskDraft(projectId, task?.id ?? '');
 
   // Read once: a reload of the task never overwrites what the user is typing.
   // `base` is what the form started from, so "Salvează" sends only what changed since then.
@@ -155,12 +157,13 @@ function TaskEditor({ projectId, task, onGone }: TaskEditorProps) {
   const [sheet, setSheet] = useState<'menu' | 'assignee' | null>(null);
   const [dialog, setDialog] = useState<Dialog>({ kind: 'delete', open: false });
   const [leaving, setLeaving] = useState(false);
+  const [addingOnSave, setAddingOnSave] = useState(false);
   const continueLeaving = useRef<() => void>(undefined);
 
-  const saving = create.isPending || update.isPending;
+  const saving = create.isPending || update.isPending || addingOnSave;
   const save = task ? update : create;
 
-  const disablePrevention = usePreventRemove(hasTaskChanges(base, values) && !leaving, ({ repeat }) => {
+  const disablePrevention = usePreventRemove(hasUnsavedChanges(base, values, draft.text) && !leaving, ({ repeat }) => {
     continueLeaving.current = repeat;
     setDialog({ kind: 'discard', open: true });
   });
@@ -190,7 +193,7 @@ function TaskEditor({ projectId, task, onGone }: TaskEditorProps) {
     }
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (saving) return;
     const found = validateTask(values);
     setErrors(found);
@@ -203,6 +206,15 @@ function TaskEditor({ projectId, task, onGone }: TaskEditorProps) {
         onError: onSaveError,
       });
       return;
+    }
+
+    // A subtask written but not added yet is added first. If that fails, the screen stays
+    // open with the text, and the other fields are not saved either.
+    if (draft.text.trim().length > 0) {
+      setAddingOnSave(true);
+      const added = await draft.add();
+      setAddingOnSave(false);
+      if (!added) return;
     }
 
     const changes = changedTaskFields(base, values);
@@ -313,7 +325,7 @@ function TaskEditor({ projectId, task, onGone }: TaskEditorProps) {
             multiline
           />
 
-          {task ? <Subtasks projectId={projectId} taskId={task.id} subtasks={task.subtasks} /> : null}
+          {task ? <Subtasks projectId={projectId} taskId={task.id} subtasks={task.subtasks} draft={draft} /> : null}
         </ScrollView>
 
         <View style={styles.footer}>
@@ -322,7 +334,7 @@ function TaskEditor({ projectId, task, onGone }: TaskEditorProps) {
               {serverError}
             </Text>
           ) : null}
-          <Button label={task ? strings.taskDetail.save : strings.taskDetail.create} loading={saving} onPress={submit} />
+          <Button label={task ? strings.taskDetail.save : strings.taskDetail.create} loading={saving} onPress={() => void submit()} />
         </View>
       </KeyboardAvoidingView>
 
@@ -347,6 +359,7 @@ function TaskEditor({ projectId, task, onGone }: TaskEditorProps) {
         title={dialogTexts.title}
         message={dialogTexts.message}
         confirmLabel={dialogTexts.confirm}
+        cancelLabel={dialog.kind === 'discard' ? strings.taskDetail.keepEditing : undefined}
         destructive
         loading={dialog.kind === 'delete' && remove.isPending}
         error={dialog.kind === 'delete' && remove.isError ? strings.taskErrors[taskErrorKey(remove.error)] : undefined}
@@ -448,37 +461,67 @@ function subtaskError(action: 'add' | 'toggle' | 'delete', error: unknown): stri
   return strings.subtaskErrors[action][isNetworkError(error) ? 'network' : 'other'];
 }
 
-type SubtasksProps = {
-  projectId: string;
-  taskId: string;
-  subtasks: readonly Subtask[];
+type SubtaskDraft = {
+  // What the user wrote in the new subtask field and has not added yet.
+  text: string;
+  setText: (text: string) => void;
+  // A message in the subtasks card, for any subtask change that failed.
+  error?: string;
+  setError: (error: string | undefined) => void;
+  // Adds the written subtask. True when it was added, or when there was nothing to add.
+  add: () => Promise<boolean>;
 };
 
-// Every change is saved at once; "Salvează" is not needed for subtasks.
-function Subtasks({ projectId, taskId, subtasks }: SubtasksProps) {
-  const add = useAddSubtask(projectId, taskId);
-  const toggle = useToggleSubtask(projectId, taskId);
-  const remove = useDeleteSubtask(projectId, taskId);
+// Kept by the editor, because "Salvează" also adds the written subtask and leaving would lose it.
+function useSubtaskDraft(projectId: string, taskId: string): SubtaskDraft {
+  const mutation = useAddSubtask(projectId, taskId);
   const [text, setText] = useState('');
   const [error, setError] = useState<string>();
 
-  const done = subtasks.filter((subtask) => subtask.done).length;
-
-  const submit = () => {
+  const add = async (): Promise<boolean> => {
     const problem = validateSubtaskTitle(text);
-    if (problem === 'required') return;
+    if (problem === 'required') return true;
     if (problem) {
       setError(strings.fieldErrors[problem]);
-      return;
+      return false;
     }
     const title = text.trim();
     setError(undefined);
     setText('');
-    add.mutateAsync({ title, tempId: newSubtaskId() }).catch((failure: unknown) => {
+    try {
+      await mutation.mutateAsync({ title, tempId: newSubtaskId() });
+      return true;
+    } catch (failure) {
       setError(subtaskError('add', failure));
       // Gives the text back, unless the user already started the next one.
       setText((current) => (current === '' ? title : current));
-    });
+      return false;
+    }
+  };
+
+  return { text, setText, error, setError, add };
+}
+
+type SubtasksProps = {
+  projectId: string;
+  taskId: string;
+  subtasks: readonly Subtask[];
+  draft: SubtaskDraft;
+};
+
+// Every change is saved at once; "Salvează" is not needed for subtasks.
+function Subtasks({ projectId, taskId, subtasks, draft }: SubtasksProps) {
+  const toggle = useToggleSubtask(projectId, taskId);
+  const remove = useDeleteSubtask(projectId, taskId);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const { text, setText, error, setError } = draft;
+
+  const done = subtasks.filter((subtask) => subtask.done).length;
+
+  // With an empty field the plus only moves the focus there, so the user can start writing.
+  const onPlus = () => {
+    if (text.trim().length === 0) input.current?.focus();
+    else void draft.add();
   };
 
   const onToggle = (subtask: Subtask) => {
@@ -530,8 +573,17 @@ function Subtasks({ projectId, taskId, subtasks }: SubtasksProps) {
       ))}
 
       <View style={styles.subtaskAdd}>
-        <Plus size={22} strokeWidth={2} color={colors.text} />
+        {/* A Pressable does not take the focus, so the keyboard stays open. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={strings.taskDetail.addSubtaskButton}
+          onPress={onPlus}
+          style={({ pressed }) => [styles.subtaskPlus, pressed && styles.pressed]}
+        >
+          <Plus size={22} strokeWidth={2} color={colors.text} />
+        </Pressable>
         <TextInput
+          ref={input}
           accessibilityLabel={strings.taskDetail.addSubtask}
           value={text}
           onChangeText={(value) => {
@@ -539,14 +591,14 @@ function Subtasks({ projectId, taskId, subtasks }: SubtasksProps) {
             setError(undefined);
           }}
           placeholder={strings.taskDetail.addSubtask}
-          placeholderTextColor={colors.text}
+          placeholderTextColor={colors.muted}
           selectionColor={colors.primary}
           maxLength={SUBTASK_TITLE_MAX_LENGTH}
           autoCapitalize="sentences"
           // Keeps the keyboard open, to write the next subtask right away.
           submitBehavior="submit"
           returnKeyType="done"
-          onSubmitEditing={submit}
+          onSubmitEditing={() => void draft.add()}
           style={styles.subtaskInput}
         />
       </View>
@@ -559,6 +611,10 @@ function Subtasks({ projectId, taskId, subtasks }: SubtasksProps) {
     </View>
   );
 }
+
+const TOUCH_SIZE = 48;
+const CHECK_SIZE = 26;
+const PLUS_INSET = (TOUCH_SIZE - CHECK_SIZE) / 2;
 
 const styles = StyleSheet.create({
   screen: {
@@ -680,8 +736,8 @@ const styles = StyleSheet.create({
     gap: space.lg,
   },
   check: {
-    width: 26,
-    height: 26,
+    width: CHECK_SIZE,
+    height: CHECK_SIZE,
     borderRadius: radius.check,
     alignItems: 'center',
     justifyContent: 'center',
@@ -708,9 +764,17 @@ const styles = StyleSheet.create({
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.lg,
-    // Lines the plus up with the check boxes above it.
-    paddingLeft: 2,
+    // The text starts where the subtask titles above start.
+    gap: space.lg - PLUS_INSET,
+  },
+  // Centered on the check boxes above, with a 48 x 48 touch target.
+  subtaskPlus: {
+    width: TOUCH_SIZE,
+    height: TOUCH_SIZE,
+    marginLeft: -PLUS_INSET,
+    borderRadius: radius.field,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   subtaskInput: {
     ...type.body,
