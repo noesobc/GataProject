@@ -1,4 +1,8 @@
 export const strings = {
+  common: {
+    loading: 'Se încarcă',
+    retry: 'Încearcă din nou',
+  },
   login: {
     title: 'Intră în cont',
     submit: 'Intră',
@@ -19,11 +23,17 @@ export const strings = {
     chat: 'Chat',
     activity: 'Activitate',
   },
+  taskStatus: {
+    todo: 'De făcut',
+    doing: 'În lucru',
+    done: 'Gata',
+  },
   tasks: {
     listView: 'Listă',
     boardView: 'Tablă',
     demoTask: 'Sarcină de probă',
     add: 'Sarcină',
+    changeStatus: 'Schimbă starea',
   },
   chat: {
     title: 'Chat echipă',

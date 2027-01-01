@@ -90,14 +90,15 @@ Tapping the mark moves the task to the next state: `todo`, `doing`, `done`, then
 
 | Component | Description |
 |---|---|
-| `Button` | Height 56, radius 18, full width. `primary`: `primary` fill, `ink` text. `secondary`: no fill, 2 px border and text in `text`. `onColor`: `ink` fill, white text, for use on a light color. While waiting it shows a spinner and cannot be pressed |
+| `Button` | Height 56, radius 18, full width. `primary`: `primary` fill, `ink` text. `secondary`: no fill, 2 px border and text in `text`. `onColor`: `ink` fill, white text, for use on a light color. While waiting it shows a spinner and cannot be pressed. Disabled: opacity 0.4 |
 | `IconButton` | 48 x 48, radius 16, `surface` fill, `text` icon. On a project color: white fill, `ink` icon |
 | `TextField` | Label above (`label`), height 52, radius 16, `raised` fill, no border, placeholder in `muted`. On error: 2 px `error` border and the message below |
 | `Segmented` | `surface` box, radius 18, inner padding 4. Active option: `primary` fill, `ink` text. In the task detail, the active option uses `primary` (`todo`), `doing` (`doing`) or `text` (`done`), with `ink` text |
 | `TaskMark` | The state mark from the table above, inside a 48 px touch target |
 | `TaskRow` | `surface` row, radius 20. `TaskMark`, title, due date, completed subtasks and avatar |
 | `TaskCard` | `raised` card for the board view, radius 20, inner padding 16 |
-| `ProgressPills` | Always on a light color. One block per task, in order: done (`ink`), in progress (`doing` with an `ink` border) and to do (`ink` border only). Gap 5. Height 28 in the project list, 44 on the dashboard. Above 20 tasks, use a single bar with the three parts |
+| `TaskMeta` | Due date and completed subtasks in `muted` (`meta`), with a 16 px subtasks icon. Used by `TaskRow` and `TaskCard` |
+| `ProgressPills` | Always on a light color. One block per task, in order: done (`ink`), in progress (`doing` with an `ink` border) and to do (`ink` border only). Gap 5. Height 28 in the project list, 44 on the dashboard. Above 20 tasks, use a single bar with the three parts. With 0 tasks, an empty bar with only the `ink` border |
 | `Avatar` | Circle with the initial in `ink`. On a project color: white fill. Elsewhere: one of `projectColors` or `doing`, fixed per user |
 | `ProjectCard` | Filled with the project color, radius 28, inner padding 20, `ink` text. Name, due date, avatars, `ProgressPills` and the text "7 din 12 sarcini gata" |
 | `ListState` | Loading: three rows in `line`. Empty: title, one sentence and a button. Error: title, one sentence and "Încearcă din nou" |
