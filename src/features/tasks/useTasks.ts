@@ -2,93 +2,28 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 
 import { projectKey, projectsKey } from '@/features/projects/useProjects';
 import { logTaskError, TaskUnavailableError } from '@/features/tasks/errors';
-import { toTaskStatus, type TaskStatus } from '@/features/tasks/status';
+import { fetchTask, fetchTasks, type Subtask, type Task } from '@/features/tasks/queries';
 import type { TaskInput } from '@/features/tasks/validation';
 import { supabase } from '@/lib/supabase';
 
-export type TaskListItem = {
-  id: string;
-  title: string;
-  status: TaskStatus;
-  dueDate: string | null;
-  assigneeId: string | null;
-  subtasksDone: number;
-  subtasksTotal: number;
-};
-
-export type Subtask = {
-  id: string;
-  title: string;
-  done: boolean;
-  // Shown before the server confirms it; it cannot be checked or deleted yet.
-  pending?: boolean;
-};
-
-export type Task = {
-  id: string;
-  title: string;
-  status: TaskStatus;
-  assigneeId: string | null;
-  dueDate: string | null;
-  description: string | null;
-  subtasks: Subtask[];
-};
+export type { Subtask, Task, TaskListItem } from '@/features/tasks/queries';
 
 // Under projectKey, so leaving or deleting the project clears them too.
 export const tasksKey = (projectId: string) => [...projectKey(projectId), 'tasks'] as const;
 export const taskKey = (projectId: string, taskId: string) => [...projectKey(projectId), 'task', taskId] as const;
 const subtasksMutationKey = (taskId: string) => ['subtasks', taskId] as const;
 
-// Sooner due dates first, tasks without a date last, then the oldest first.
 export function useTasks(projectId: string) {
   return useQuery({
     queryKey: tasksKey(projectId),
-    queryFn: async (): Promise<TaskListItem[]> => {
-      const { data, error } = await supabase
-        .from('tasks')
-        .select('id, title, status, due_date, assignee_id, subtasks(done)')
-        .eq('project_id', projectId)
-        .order('due_date', { ascending: true, nullsFirst: false })
-        .order('created_at', { ascending: true });
-      if (error) throw error;
-      return data.map((row) => ({
-        id: row.id,
-        title: row.title,
-        status: toTaskStatus(row.status),
-        dueDate: row.due_date,
-        assigneeId: row.assignee_id,
-        subtasksDone: row.subtasks.filter((subtask) => subtask.done).length,
-        subtasksTotal: row.subtasks.length,
-      }));
-    },
+    queryFn: () => fetchTasks(supabase, projectId),
   });
 }
 
-// Null when the task does not exist or the user is not a member: RLS hides both the same way.
-export function useTask(projectId: string, taskId: string, { enabled = true }: { enabled?: boolean } = {}) {
+export function useTask(projectId: string, taskId: string) {
   return useQuery({
     queryKey: taskKey(projectId, taskId),
-    enabled,
-    queryFn: async (): Promise<Task | null> => {
-      const { data, error } = await supabase
-        .from('tasks')
-        .select('id, title, status, assignee_id, due_date, description, subtasks(id, title, done)')
-        .eq('id', taskId)
-        .eq('project_id', projectId)
-        .order('created_at', { referencedTable: 'subtasks', ascending: true })
-        .maybeSingle();
-      if (error) throw error;
-      if (!data) return null;
-      return {
-        id: data.id,
-        title: data.title,
-        status: toTaskStatus(data.status),
-        assigneeId: data.assignee_id,
-        dueDate: data.due_date,
-        description: data.description,
-        subtasks: data.subtasks,
-      };
-    },
+    queryFn: () => fetchTask(supabase, projectId, taskId),
   });
 }
 

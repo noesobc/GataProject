@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
@@ -9,13 +9,15 @@ import { ListState } from '@/components/ListState';
 import { TaskRow } from '@/components/TaskRow';
 import { avatarColor } from '@/features/auth/avatarColor';
 import { formatDay } from '@/features/dates';
+import { loadErrorMessage } from '@/features/errors';
+import { useProjectId } from '@/features/projects/projectId';
 import { useProject, type Member } from '@/features/projects/useProjects';
 import { useTasks, type TaskListItem } from '@/features/tasks/useTasks';
 import { strings } from '@/strings';
 import { colors, space, type } from '@/theme';
 
 export default function TasksScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const id = useProjectId();
   const tasks = useTasks(id);
   // Names and colors of the assignees.
   const project = useProject(id);
@@ -71,7 +73,7 @@ export default function TasksScreen() {
         <ListState
           state="error"
           title={strings.tasks.loadErrorTitle}
-          message={strings.tasks.loadErrorMessage}
+          message={loadErrorMessage(tasks.error)}
           onRetry={() => tasks.refetch()}
         />
       </View>
@@ -84,7 +86,8 @@ export default function TasksScreen() {
         {strings.projectTabs.tasks}
       </Text>
       {content}
-      {tasks.data && tasks.data.length > 0 ? (
+      {/* An empty list has its own button to add the first task. */}
+      {tasks.data?.length !== 0 ? (
         <View style={styles.add}>
           <Button label={strings.tasks.add} icon={Plus} onPress={addTask} />
         </View>

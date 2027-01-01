@@ -4,6 +4,7 @@
 // code and leaves again. Run with `npm run test:permissions`.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+import { fetchTask, fetchTasks } from '../../src/features/tasks/queries';
 import type { Database } from '../../src/lib/database.types';
 
 type Client = SupabaseClient<Database>;
@@ -307,5 +308,79 @@ describe('anonymous client', () => {
   it('cannot join a project', async () => {
     const { error } = await newClient().rpc('join_project', { code: 'ABCDEF' });
     expect(error?.code).toBe(PERMISSION_DENIED);
+  });
+});
+
+// The same functions the task screens call, so a broken select fails here first.
+describe('task queries of the app', () => {
+  let listProjectId: string;
+
+  beforeAll(async () => {
+    const project = await a.from('projects').insert({ name: 'Task queries test', color: 'mint' }).select('id, invite_code').single();
+    if (project.error) throw project.error;
+    listProjectId = project.data.id;
+
+    const joined = await b.rpc('join_project', { code: project.data.invite_code });
+    if (joined.error) throw joined.error;
+  });
+
+  afterAll(async () => {
+    if (!listProjectId) return;
+    const { error } = await a.from('projects').delete().eq('id', listProjectId);
+    if (error) throw error;
+  });
+
+  async function addTask(title: string, fields: { due_date?: string; assignee_id?: string } = {}): Promise<string> {
+    const { data, error } = await a
+      .from('tasks')
+      .insert({ project_id: listProjectId, title, ...fields })
+      .select('id')
+      .single();
+    if (error) throw error;
+    return data.id;
+  }
+
+  it('lists no tasks in a new project', async () => {
+    await expect(fetchTasks(a, listProjectId)).resolves.toEqual([]);
+  });
+
+  it('lists tasks with and without an assignee, sooner due dates first and undated last', async () => {
+    await addTask('Without date', { assignee_id: bId });
+    await addTask('Later', { due_date: '2027-02-01' });
+    await addTask('Sooner', { due_date: '2027-01-20', assignee_id: bId });
+
+    const tasks = await fetchTasks(a, listProjectId);
+    expect(tasks.map((task) => task.title)).toEqual(['Sooner', 'Later', 'Without date']);
+    // A created every task, so the assignee cannot come from created_by.
+    expect(tasks.map((task) => task.assigneeId)).toEqual([bId, null, bId]);
+    expect(tasks[0]).toMatchObject({ status: 'todo', dueDate: '2027-01-20', subtasksDone: 0, subtasksTotal: 0 });
+
+    await expect(fetchTasks(b, listProjectId)).resolves.toEqual(tasks);
+  });
+
+  it('reads a task with its subtasks in the order they were added', async () => {
+    const taskWithSubtasks = await addTask('With subtasks', { assignee_id: aId });
+    for (const subtask of [
+      { title: 'First', done: true },
+      { title: 'Second', done: false },
+    ]) {
+      const { error } = await a.from('subtasks').insert({ task_id: taskWithSubtasks, ...subtask });
+      if (error) throw error;
+    }
+
+    const task = await fetchTask(b, listProjectId, taskWithSubtasks);
+    expect(task).toMatchObject({ title: 'With subtasks', status: 'todo', assigneeId: aId, dueDate: null, description: null });
+    expect(task?.subtasks.map(({ title, done }) => ({ title, done }))).toEqual([
+      { title: 'First', done: true },
+      { title: 'Second', done: false },
+    ]);
+
+    const listed = (await fetchTasks(a, listProjectId)).find((item) => item.id === taskWithSubtasks);
+    expect(listed).toMatchObject({ subtasksDone: 1, subtasksTotal: 2 });
+  });
+
+  it('returns null for a task that does not exist or belongs to another project', async () => {
+    await expect(fetchTask(a, listProjectId, '00000000-0000-4000-8000-000000000000')).resolves.toBeNull();
+    await expect(fetchTask(a, listProjectId, taskId)).resolves.toBeNull();
   });
 });

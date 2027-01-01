@@ -14,6 +14,8 @@ import { ListState } from '@/components/ListState';
 import { Segmented } from '@/components/Segmented';
 import { TextField } from '@/components/TextField';
 import { avatarColor } from '@/features/auth/avatarColor';
+import { isNetworkError, loadErrorMessage } from '@/features/errors';
+import { useProjectId } from '@/features/projects/projectId';
 import { useProject, type Member } from '@/features/projects/useProjects';
 import { changedTaskFields, hasTaskChanges } from '@/features/tasks/changes';
 import { taskErrorKey } from '@/features/tasks/errors';
@@ -65,8 +67,9 @@ function toFormValues(task: Task): TaskFormValues {
 
 // The same route creates a task ("new") and shows an existing one.
 export default function TaskDetailScreen() {
-  const { id, taskId } = useLocalSearchParams<{ id: string; taskId: string }>();
-  if (!id || !taskId) return null;
+  const id = useProjectId();
+  const { taskId } = useLocalSearchParams<{ taskId: string }>();
+  if (!taskId) return null;
   if (taskId === 'new') return <TaskEditor projectId={id} />;
   return <ExistingTask key={taskId} projectId={id} taskId={taskId} />;
 }
@@ -84,7 +87,7 @@ function ExistingTask({ projectId, taskId }: { projectId: string; taskId: string
       <ListState
         state="error"
         title={strings.taskDetail.loadErrorTitle}
-        message={strings.taskDetail.loadErrorMessage}
+        message={loadErrorMessage(task.error)}
         onRetry={() => task.refetch()}
       />
     );
@@ -441,6 +444,10 @@ function AssigneeOption({ label, selected, onPress, children }: AssigneeOptionPr
   );
 }
 
+function subtaskError(action: 'add' | 'toggle' | 'delete', error: unknown): string {
+  return strings.subtaskErrors[action][isNetworkError(error) ? 'network' : 'other'];
+}
+
 type SubtasksProps = {
   projectId: string;
   taskId: string;
@@ -467,8 +474,8 @@ function Subtasks({ projectId, taskId, subtasks }: SubtasksProps) {
     const title = text.trim();
     setError(undefined);
     setText('');
-    add.mutateAsync({ title, tempId: newSubtaskId() }).catch(() => {
-      setError(strings.subtaskErrors.add);
+    add.mutateAsync({ title, tempId: newSubtaskId() }).catch((failure: unknown) => {
+      setError(subtaskError('add', failure));
       // Gives the text back, unless the user already started the next one.
       setText((current) => (current === '' ? title : current));
     });
@@ -476,12 +483,12 @@ function Subtasks({ projectId, taskId, subtasks }: SubtasksProps) {
 
   const onToggle = (subtask: Subtask) => {
     setError(undefined);
-    toggle.mutateAsync({ id: subtask.id, done: !subtask.done }).catch(() => setError(strings.subtaskErrors.toggle));
+    toggle.mutateAsync({ id: subtask.id, done: !subtask.done }).catch((failure: unknown) => setError(subtaskError('toggle', failure)));
   };
 
   const onDelete = (subtask: Subtask) => {
     setError(undefined);
-    remove.mutateAsync(subtask.id).catch(() => setError(strings.subtaskErrors.delete));
+    remove.mutateAsync(subtask.id).catch((failure: unknown) => setError(subtaskError('delete', failure)));
   };
 
   return (

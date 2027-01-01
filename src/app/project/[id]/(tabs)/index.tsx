@@ -1,4 +1,4 @@
-import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ChevronLeft, Ellipsis, Share as ShareIcon } from 'lucide-react-native';
 import { useState } from 'react';
@@ -13,7 +13,9 @@ import { IconButton } from '@/components/IconButton';
 import { ListState } from '@/components/ListState';
 import { useCurrentUser } from '@/features/auth/session';
 import { formatDay } from '@/features/dates';
+import { loadErrorMessage } from '@/features/errors';
 import { projectErrorKey } from '@/features/projects/errors';
+import { useProjectId } from '@/features/projects/projectId';
 import { useDeleteProject, useLeaveProject, useProject, type Project } from '@/features/projects/useProjects';
 import { strings } from '@/strings';
 import { colors, projectColors, radius, space, type } from '@/theme';
@@ -24,9 +26,9 @@ type Confirming = 'leave' | 'delete';
 
 export default function DashboardScreen() {
   const user = useCurrentUser();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const id = useProjectId();
   // Briefly null after signing out, until the route guard closes this screen.
-  if (!user || !id) return null;
+  if (!user) return null;
   return <Dashboard projectId={id} userId={user.id} />;
 }
 
@@ -52,7 +54,7 @@ function Dashboard({ projectId, userId }: { projectId: string; userId: string })
         <ListState
           state="error"
           title={strings.dashboard.loadErrorTitle}
-          message={strings.dashboard.loadErrorMessage}
+          message={loadErrorMessage(project.error)}
           onRetry={() => project.refetch()}
         />
       );

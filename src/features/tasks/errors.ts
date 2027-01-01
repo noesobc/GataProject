@@ -1,4 +1,4 @@
-import { projectErrorKey } from '@/features/projects/errors';
+import { errorCode, isNetworkError, logError } from '@/features/errors';
 
 export type TaskErrorKey = 'assigneeNotMember' | 'unavailable' | 'network' | 'unknown';
 
@@ -15,22 +15,13 @@ export class TaskUnavailableError extends Error {
   }
 }
 
-function code(error: unknown): string {
-  if (typeof error !== 'object' || error === null) return '';
-  const value = (error as Record<string, unknown>).code;
-  return typeof value === 'string' ? value : '';
-}
-
 export function taskErrorKey(error: unknown): TaskErrorKey {
   if (error instanceof TaskUnavailableError) return 'unavailable';
-  if (code(error) === FOREIGN_KEY_VIOLATION) return 'assigneeNotMember';
-  if (code(error) === INSUFFICIENT_PRIVILEGE) return 'unavailable';
-  return projectErrorKey(error) === 'network' ? 'network' : 'unknown';
+  if (errorCode(error) === FOREIGN_KEY_VIOLATION) return 'assigneeNotMember';
+  if (errorCode(error) === INSUFFICIENT_PRIVILEGE) return 'unavailable';
+  return isNetworkError(error) ? 'network' : 'unknown';
 }
 
-// Development only. Logs the error code, never the message or what the user typed.
 export function logTaskError(action: string, error: unknown): void {
-  if (!__DEV__) return;
-  const name = error instanceof Error ? error.name : typeof error;
-  console.log(`[tasks] ${action} failed: ${name} code=${code(error) || '-'}`);
+  logError('tasks', action, error);
 }

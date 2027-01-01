@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,13 +6,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/IconButton';
 import { ListState } from '@/components/ListState';
 import { ProjectForm } from '@/components/ProjectForm';
+import { loadErrorMessage } from '@/features/errors';
 import { projectErrorKey } from '@/features/projects/errors';
+import { useProjectId } from '@/features/projects/projectId';
 import { useProject, useUpdateProject, type Project } from '@/features/projects/useProjects';
 import { strings } from '@/strings';
 import { colors, space, type } from '@/theme';
 
 export default function EditProjectScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const id = useProjectId();
   const project = useProject(id);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -27,7 +29,7 @@ export default function EditProjectScreen() {
       <ListState
         state="error"
         title={strings.dashboard.loadErrorTitle}
-        message={strings.dashboard.loadErrorMessage}
+        message={loadErrorMessage(project.error)}
         onRetry={() => project.refetch()}
       />
     );

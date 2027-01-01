@@ -3,6 +3,9 @@ export const strings = {
     loading: 'Se încarcă',
     retry: 'Încearcă din nou',
     back: 'Înapoi',
+    // The sentence under the title of a list that did not load.
+    loadErrorNetwork: 'Verifică internetul și încearcă din nou.',
+    loadErrorOther: 'Ceva nu a mers. Încearcă din nou.',
     cancel: 'Anulează',
     showPassword: 'Arată parola',
     hidePassword: 'Ascunde parola',
@@ -72,7 +75,6 @@ export const strings = {
     emptyMessage: 'Creează primul proiect sau intră într-unul cu codul primit de la un coleg.',
     emptyAction: 'Creează un proiect',
     loadErrorTitle: 'Proiectele nu s-au încărcat',
-    loadErrorMessage: 'Verifică internetul și încearcă din nou.',
   },
   newProject: {
     title: 'Adaugă un proiect',
@@ -111,7 +113,6 @@ export const strings = {
     deleteMessage: 'Sarcinile, chatul și istoricul se șterg pentru toți membrii. Nu poți anula.',
     deleteConfirm: 'Șterge',
     loadErrorTitle: 'Proiectul nu s-a încărcat',
-    loadErrorMessage: 'Verifică internetul și încearcă din nou.',
   },
   projectUnavailable: {
     title: 'Proiectul nu mai e disponibil',
@@ -145,7 +146,6 @@ export const strings = {
     emptyMessage: 'Împarte proiectul în pași mici și dă fiecăruia un responsabil.',
     emptyAction: 'Adaugă prima sarcină',
     loadErrorTitle: 'Sarcinile nu s-au încărcat',
-    loadErrorMessage: 'Verifică internetul și încearcă din nou.',
   },
   chat: {
     title: 'Chat echipă',
@@ -179,7 +179,6 @@ export const strings = {
     discardMessage: 'Ce ai schimbat în sarcină nu s-a salvat.',
     discardConfirm: 'Renunță',
     loadErrorTitle: 'Sarcina nu s-a încărcat',
-    loadErrorMessage: 'Verifică internetul și încearcă din nou.',
   },
   taskUnavailable: {
     title: 'Sarcina nu mai există',
@@ -193,9 +192,18 @@ export const strings = {
     unknown: 'Ceva nu a mers. Încearcă din nou.',
   },
   subtaskErrors: {
-    add: 'Subsarcina nu s-a adăugat. Verifică internetul și încearcă din nou.',
-    toggle: 'Subsarcina nu s-a actualizat. Verifică internetul și încearcă din nou.',
-    delete: 'Subsarcina nu s-a șters. Verifică internetul și încearcă din nou.',
+    add: {
+      network: 'Subsarcina nu s-a adăugat. Verifică internetul și încearcă din nou.',
+      other: 'Subsarcina nu s-a adăugat. Încearcă din nou.',
+    },
+    toggle: {
+      network: 'Subsarcina nu s-a actualizat. Verifică internetul și încearcă din nou.',
+      other: 'Subsarcina nu s-a actualizat. Încearcă din nou.',
+    },
+    delete: {
+      network: 'Subsarcina nu s-a șters. Verifică internetul și încearcă din nou.',
+      other: 'Subsarcina nu s-a șters. Încearcă din nou.',
+    },
   },
   profile: {
     title: 'Profilul meu',
@@ -205,7 +213,6 @@ export const strings = {
     saved: 'Numele a fost salvat.',
     saveError: 'Numele nu s-a salvat. Verifică internetul și încearcă din nou.',
     loadErrorTitle: 'Profilul nu s-a încărcat',
-    loadErrorMessage: 'Verifică internetul și încearcă din nou.',
     logOut: 'Ieși din cont',
     logOutError: 'Nu ai putut ieși din cont. Verifică internetul și încearcă din nou.',
   },
