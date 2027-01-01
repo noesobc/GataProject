@@ -92,7 +92,7 @@ Tapping the mark moves the task to the next state: `todo`, `doing`, `done`, then
 |---|---|
 | `Button` | Height 56, radius 18, full width. `primary`: `primary` fill, `ink` text. `secondary`: no fill, 2 px border and text in `text`. `onColor`: `ink` fill, white text, for use on a light color. While waiting it shows a spinner and cannot be pressed. Disabled: opacity 0.4 |
 | `IconButton` | 48 x 48, radius 16, `surface` fill, `text` icon. On a project color: white fill, `ink` icon |
-| `TextField` | Label above (`label`), height 52, radius 16, `raised` fill, no border, placeholder in `muted`. On error: 2 px `error` border and the message below |
+| `TextField` | Label above (`label`), height 52, radius 16, `raised` fill, no border, placeholder in `muted`. On error: 2 px `error` border and the message below. Option `passwordToggle`: the text starts hidden, and an eye icon in `muted` on the right, inside the field, with a 48 x 48 touch target, shows it (the icon becomes a crossed-out eye) or hides it again. Pressing it keeps the text, the keyboard and the focus. Accessibility labels "Arată parola" and "Ascunde parola". Long text stops before the icon |
 | `Segmented` | `surface` box, radius 18, inner padding 4. Active option: `primary` fill, `ink` text. In the task detail, the active option uses `primary` (`todo`), `doing` (`doing`) or `text` (`done`), with `ink` text |
 | `TaskMark` | The state mark from the table above, inside a 48 px touch target |
 | `TaskRow` | `surface` row, radius 20. `TaskMark`, title, due date, completed subtasks and avatar |
@@ -113,7 +113,7 @@ Side margins are 20. Respect the safe areas with `react-native-safe-area-context
 
 | No. | Screen | Route | Screenshot | Content |
 |---|---|---|---|---|
-| 1 | Login | `/login` | `01-login.png` | Top half in `lilac` with the app name and the blocks. `bg` sheet with e-mail, password and "Intră". "Creează unul" switches the same form to sign-up and adds the name field |
+| 1 | Login | `/login` | `01-login.png` | Top half in `lilac` with the app name and the blocks. `bg` sheet with e-mail, password and "Intră". "Creează unul" switches the same form to sign-up and adds the name field. The sheet title ("Intră în cont" or "Creează un cont") uses `header` (24). The password uses `passwordToggle` and is hidden again when switching forms |
 | 2 | Projects | `/` | `02-projects.png` | List of `ProjectCard`. At the bottom, "Am un cod" and "Proiect nou". The avatar opens the profile |
 | 3 | Add project | `/project/new` | `03-add-project.png` | `Segmented` with "Creează" (name, description, due date, color) and "Intră cu un cod" (6-character uppercase field). "Am un cod" opens the second option |
 | 4 | Dashboard | `/project/[id]` | `04-dashboard.png` | Project color background with the percentage and `ProgressPills`. `bg` sheet with the 3 tasks due soonest, the members and the invite code to share. The menu lets the user edit, leave or delete the project |
@@ -122,7 +122,7 @@ Side margins are 20. Respect the safe areas with `react-native-safe-area-context
 | 7 | Task detail | `/project/[id]/tasks/[taskId]` | `07-task-detail.png` | Title, state, assignee, due date, description and subtasks. "Salvează" fixed at the bottom. The menu lets the user delete the task, with confirmation. Also used to create a task |
 | 8 | Team chat | `/project/[id]/chat` | `08-team-chat.png` | Own messages in `mint` with `ink` text, on the right. Other messages in `surface`, on the left. A failed message has a dashed `mint` border and "Netrimis. Reîncearcă" in `error` |
 | 9 | Activity | `/project/[id]/activity` | `09-activity.png` | `lilac` card with the latest AI summary, its time and "Fă un rezumat nou" (`onColor` button). Below, the history grouped by day. It records four things: creating a task, changing its state, deleting it and joining the project |
-| 10 | Profile | `/profile` | `10-profile.png` | Editable name, fixed e-mail, "Salvează" and "Ieși din cont" |
+| 10 | Profile | `/profile` | `10-profile.png` | Editable name, fixed e-mail, "Salvează" and "Ieși din cont". After saving, "Numele a fost salvat." appears below the button in `text` (`label`), because there is no success color |
 
 The chosen view, filter and segmented options are kept while the app is open.
 
@@ -133,6 +133,24 @@ The chosen view, filter and segmented options are kept while the app is open.
 - An error says what to do: "Verifică internetul și încearcă din nou."
 - Dates: "Azi", "Mâine", "Ieri"; otherwise "9 ian.". Times use the 24-hour format.
 - Plurals: "1 sarcină", "7 sarcini", "20 de sarcini".
+
+Errors on Login and Profile. A field error appears below its field in `error` (`meta`); a server error appears above the button in `error` (`label`).
+
+| Case | Text |
+|---|---|
+| Empty field | Completează acest câmp. |
+| Invalid e-mail | Scrie un e-mail valid, de exemplu ana@exemplu.ro. |
+| Password under 6 characters | Parola trebuie să aibă cel puțin 6 caractere. |
+| Name over 80 characters | Numele poate avea cel mult 80 de caractere. |
+| Wrong e-mail or password | E-mailul sau parola nu sunt corecte. Verifică-le și încearcă din nou. |
+| E-mail already registered | Există deja un cont cu acest e-mail. Intră în cont cu el. |
+| Password rejected by the server | Parola e prea slabă. Alege una de cel puțin 6 caractere. |
+| Too many attempts | Prea multe încercări. Așteaptă un minut și încearcă din nou. |
+| No connection | Nu ai conexiune la internet. Verifică internetul și încearcă din nou. |
+| Anything else | Ceva nu a mers. Încearcă din nou. |
+| Name not saved | Numele nu s-a salvat. Verifică internetul și încearcă din nou. |
+| Sign-out failed | Nu ai putut ieși din cont. Verifică internetul și încearcă din nou. |
+| Session cannot be restored offline | "Nu ne putem conecta" and "Verifică internetul și încearcă din nou.", with "Încearcă din nou" |
 
 ## Out of scope for version 1.0
 

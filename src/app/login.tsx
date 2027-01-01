@@ -118,12 +118,14 @@ export default function LoginScreen() {
             autoCorrect={false}
             returnKeyType="next"
           />
+          {/* Keyed by mode so the password is hidden again when switching between sign-in and sign-up. */}
           <TextField
+            key={mode}
             label={strings.login.password}
             value={password}
             onChangeText={edit('password', setPassword)}
             error={fieldError('password')}
-            secureTextEntry
+            passwordToggle
             autoComplete={isSignUp ? 'new-password' : 'current-password'}
             textContentType={isSignUp ? 'newPassword' : 'password'}
             autoCapitalize="none"

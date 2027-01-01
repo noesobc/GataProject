@@ -3,6 +3,8 @@ export const strings = {
     loading: 'Se încarcă',
     retry: 'Încearcă din nou',
     back: 'Înapoi',
+    showPassword: 'Arată parola',
+    hidePassword: 'Ascunde parola',
   },
   session: {
     unreachableTitle: 'Nu ne putem conecta',
