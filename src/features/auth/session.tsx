@@ -1,6 +1,8 @@
 import { isAuthRetryableFetchError, type Session, type User } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { clearTaskStatusChanges } from '@/features/tasks/useTaskStatus';
+import { resetTaskViewPrefs } from '@/features/tasks/viewPrefs';
 import { queryClient } from '@/lib/queryClient';
 import { supabase } from '@/lib/supabase';
 
@@ -41,6 +43,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (event === 'INITIAL_SESSION') return;
       if (event === 'SIGNED_OUT') {
         queryClient.clear();
+        clearTaskStatusChanges();
+        resetTaskViewPrefs();
         setState({ status: 'signedOut' });
       } else if (session) {
         setState({ status: 'signedIn', session });

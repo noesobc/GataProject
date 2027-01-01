@@ -1,29 +1,30 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
-import { projectKey, projectsKey } from '@/features/projects/useProjects';
+import { projectsKey } from '@/features/projects/useProjects';
 import { logTaskError, TaskUnavailableError } from '@/features/tasks/errors';
+import { taskKey, tasksKey } from '@/features/tasks/keys';
 import { fetchTask, fetchTasks, type Subtask, type Task } from '@/features/tasks/queries';
+import { withWantedStatus, withWantedStatuses } from '@/features/tasks/useTaskStatus';
 import type { TaskInput } from '@/features/tasks/validation';
 import { supabase } from '@/lib/supabase';
 
 export type { Subtask, Task, TaskListItem } from '@/features/tasks/queries';
 
-// Under projectKey, so leaving or deleting the project clears them too.
-export const tasksKey = (projectId: string) => [...projectKey(projectId), 'tasks'] as const;
-export const taskKey = (projectId: string, taskId: string) => [...projectKey(projectId), 'task', taskId] as const;
+export { taskKey, tasksKey } from '@/features/tasks/keys';
 const subtasksMutationKey = (taskId: string) => ['subtasks', taskId] as const;
 
 export function useTasks(projectId: string) {
   return useQuery({
     queryKey: tasksKey(projectId),
-    queryFn: () => fetchTasks(supabase, projectId),
+    // A reload while a status change is on the way must not show the old status again.
+    queryFn: async () => withWantedStatuses(projectId, await fetchTasks(supabase, projectId)),
   });
 }
 
 export function useTask(projectId: string, taskId: string) {
   return useQuery({
     queryKey: taskKey(projectId, taskId),
-    queryFn: () => fetchTask(supabase, projectId, taskId),
+    queryFn: async () => withWantedStatus(projectId, await fetchTask(supabase, projectId, taskId)),
   });
 }
 
