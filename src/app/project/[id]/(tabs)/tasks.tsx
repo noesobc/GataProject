@@ -46,6 +46,7 @@ const BUTTON_HEIGHT = 56;
 // Space kept free under the last task, so the floating button never covers it.
 const BUTTON_ROOM = BUTTON_HEIGHT + space.xl * 2;
 const BOARD_TOP = space.sm;
+const TOUCH_SIZE = 48;
 
 function countLabel(status: TaskStatus, count: number): string {
   return strings.tasks.groupLabel(strings.taskStatus[status], plural(count, strings.plurals.tasks));
@@ -401,8 +402,11 @@ const styles = StyleSheet.create({
     ...type.section,
     color: colors.muted,
   },
+  // Keeps its 48 dp touch target, but overlaps the header's padding so the Gata
+  // header is as tall as the others.
   toggle: {
-    minHeight: 48,
+    height: TOUCH_SIZE,
+    marginVertical: -(TOUCH_SIZE - type.section.lineHeight) / 2,
     justifyContent: 'center',
     paddingHorizontal: space.xs,
   },
