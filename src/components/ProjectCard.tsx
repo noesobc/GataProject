@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Avatar } from '@/components/Avatar';
+import { AvatarStack } from '@/components/AvatarStack';
 import { ProgressPills } from '@/components/ProgressPills';
 import { colors, radius, space, type } from '@/theme';
 
@@ -18,6 +18,8 @@ type ProjectCardProps = {
 };
 
 export function ProjectCard({ name, color, members, done, doing, todo, progressLabel, onPress, dueLabel }: ProjectCardProps) {
+  const hasTasks = done + doing + todo > 0;
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,20 +28,14 @@ export function ProjectCard({ name, color, members, done, doing, todo, progressL
     >
       <View style={styles.header}>
         <View style={styles.titles}>
-          <Text style={styles.name} numberOfLines={2}>
+          <Text style={styles.name} numberOfLines={1}>
             {name}
           </Text>
           {dueLabel ? <Text style={styles.due}>{dueLabel}</Text> : null}
         </View>
-        <View style={styles.avatars}>
-          {members.map((member, index) => (
-            <View key={member.id} style={index > 0 && styles.overlap}>
-              <Avatar name={member.name} color={color} onColor ringColor={color} />
-            </View>
-          ))}
-        </View>
+        <AvatarStack members={members} onColor={color} />
       </View>
-      <ProgressPills done={done} doing={doing} todo={todo} />
+      {hasTasks ? <ProgressPills done={done} doing={doing} todo={todo} /> : null}
       <Text style={styles.progress}>{progressLabel}</Text>
     </Pressable>
   );
@@ -67,12 +63,6 @@ const styles = StyleSheet.create({
   due: {
     ...type.body,
     color: colors.ink,
-  },
-  avatars: {
-    flexDirection: 'row',
-  },
-  overlap: {
-    marginLeft: -space.sm,
   },
   progress: {
     ...type.label,
