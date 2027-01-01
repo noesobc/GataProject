@@ -17,22 +17,26 @@ type TaskRowProps = {
   assignee?: { name: string; color: string };
 };
 
+// The mark and the rest of the row are siblings, not nested, so tapping the mark
+// changes the state without also opening the task.
 export function TaskRow({ title, status, onPress, onStatusPress, dueLabel, subtasksLabel, assignee }: TaskRowProps) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-    >
+    <View style={styles.row}>
       <TaskMark status={status} onPress={onStatusPress} />
-      <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={2}>
-          {title}
-        </Text>
-        <TaskMeta dueLabel={dueLabel} subtasksLabel={subtasksLabel} />
-      </View>
-      {assignee ? <Avatar name={assignee.name} color={assignee.color} /> : null}
-    </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={({ pressed }) => [styles.open, pressed && styles.pressed]}
+      >
+        <View style={styles.body}>
+          <Text style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
+          <TaskMeta dueLabel={dueLabel} subtasksLabel={subtasksLabel} />
+        </View>
+        {assignee ? <Avatar name={assignee.name} color={assignee.color} /> : null}
+      </Pressable>
+    </View>
   );
 }
 
@@ -40,9 +44,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
     backgroundColor: colors.surface,
     borderRadius: radius.row,
+    paddingLeft: space.sm,
+  },
+  open: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
     paddingVertical: space.md,
     paddingLeft: space.sm,
     paddingRight: space.lg,

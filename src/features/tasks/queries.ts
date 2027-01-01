@@ -15,6 +15,7 @@ export type TaskListItem = {
   dueDate: string | null;
   // Who the task is assigned to; never the creator (created_by).
   assigneeId: string | null;
+  createdAt: string;
   subtasksDone: number;
   subtasksTotal: number;
 };
@@ -41,7 +42,7 @@ export type Task = {
 export async function fetchTasks(client: Client, projectId: string): Promise<TaskListItem[]> {
   const { data, error } = await client
     .from('tasks')
-    .select('id, title, status, due_date, assignee_id, subtasks(done)')
+    .select('id, title, status, due_date, assignee_id, created_at, subtasks(done)')
     .eq('project_id', projectId)
     .order('due_date', { ascending: true, nullsFirst: false })
     .order('created_at', { ascending: true });
@@ -52,6 +53,7 @@ export async function fetchTasks(client: Client, projectId: string): Promise<Tas
     status: toTaskStatus(row.status),
     dueDate: row.due_date,
     assigneeId: row.assignee_id,
+    createdAt: row.created_at,
     subtasksDone: row.subtasks.filter((subtask) => subtask.done).length,
     subtasksTotal: row.subtasks.length,
   }));
