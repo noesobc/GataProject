@@ -90,8 +90,8 @@ Tapping the mark moves the task to the next state: `todo`, `doing`, `done`, then
 
 | Component | Description |
 |---|---|
-| `Button` | Height 56, radius 18, full width. `primary`: `primary` fill, `ink` text. `secondary`: no fill, 2 px border and text in `text`. `onColor`: `ink` fill, white text, for use on a light color. While waiting it shows a spinner and cannot be pressed. Disabled: opacity 0.4 |
-| `IconButton` | 48 x 48, radius 16, `surface` fill, `text` icon. On a project color: white fill, `ink` icon |
+| `Button` | Height 56, radius 18, full width. `primary`: `primary` fill, `ink` text. `secondary`: no fill, 2 px border and text in `text`. `onColor`: `ink` fill, white text, for use on a light color. `destructive`: `error` fill, `ink` text, only for the action of a `ConfirmDialog` that deletes or removes something. While waiting it shows a spinner and cannot be pressed. Disabled: opacity 0.4 |
+| `IconButton` | 48 x 48, radius 16, `surface` fill, `text` icon. Inside a `surface` card: `raised` fill. On a project color: white fill, `ink` icon |
 | `TextField` | Label above (`label`), height 52, radius 16, `raised` fill, no border, placeholder in `muted`. On error: 2 px `error` border and the message below. Option `passwordToggle`: the text starts hidden, and an eye icon in `muted` on the right, inside the field, with a 48 x 48 touch target, shows it (the icon becomes a crossed-out eye) or hides it again. Pressing it keeps the text, the keyboard and the focus. Accessibility labels "Arată parola" and "Ascunde parola". Long text stops before the icon |
 | `Segmented` | `surface` box, radius 18, inner padding 4. Active option: `primary` fill, `ink` text. In the task detail, the active option uses `primary` (`todo`), `doing` (`doing`) or `text` (`done`), with `ink` text |
 | `TaskMark` | The state mark from the table above, inside a 48 px touch target |
@@ -100,8 +100,10 @@ Tapping the mark moves the task to the next state: `todo`, `doing`, `done`, then
 | `TaskMeta` | Due date and completed subtasks in `muted` (`meta`), with a 16 px subtasks icon. Used by `TaskRow` and `TaskCard` |
 | `ProgressPills` | Always on a light color. One block per task, in order: done (`ink`), in progress (`doing` with an `ink` border) and to do (`ink` border only). Gap 5. Height 28 in the project list, 44 on the dashboard. Above 20 tasks, use a single bar with the three parts. With 0 tasks, an empty bar with only the `ink` border |
 | `Avatar` | Circle with the initial in `ink`. On a project color: white fill. Elsewhere: one of `projectColors` or `doing`, fixed per user |
-| `ProjectCard` | Filled with the project color, radius 28, inner padding 20, `ink` text. Name, due date, avatars, `ProgressPills` and the text "7 din 12 sarcini gata" |
+| `ProjectCard` | Filled with the project color, radius 28, inner padding 20, `ink` text. Name on one line with an ellipsis, due date, `AvatarStack`, `ProgressPills` and the text "7 din 12 sarcini gata" ("7 din 20 de sarcini gata"). With 0 tasks there are no blocks and the text is "Nicio sarcină încă" |
+| `AvatarStack` | Overlapping avatars of the first 3 members, then a "+N" circle for the rest. Used by `ProjectCard` and the dashboard |
 | `ListState` | Loading: three rows in `line`. Empty: title, one sentence and a button. Error: title, one sentence and "Încearcă din nou" |
+| `ConfirmDialog` | Asks before an action that cannot be undone, such as leaving or deleting a project, or deleting a task. `surface` card, radius 28, centered over the screen, which is darkened with `bg` at 80 % opacity. Title (`section`), one sentence in `muted` and two stacked buttons: the action on top (`destructive` when it deletes or removes something, otherwise `primary`) and "Anulează" (`secondary`) below. While the action runs, its button shows the spinner, cannot be pressed again and the dialog cannot be dismissed. If it fails, the error appears inside the dialog in `error` (`label`) and the dialog stays open. The Android back button and tapping outside cancel, except while the action runs. With TalkBack, focus stays inside the dialog. Never use the system `Alert` |
 
 The bottom bar has four tabs with icon and text: Panou, Sarcini, Chat and Activitate. Its background is `surface`. The active tab has an `ink` icon on a 56 x 32 `primary` block with radius 12. It only appears inside a project.
 
@@ -116,7 +118,8 @@ Side margins are 20. Respect the safe areas with `react-native-safe-area-context
 | 1 | Login | `/login` | `01-login.png` | Top half in `lilac` with the app name and the blocks. `bg` sheet with e-mail, password and "Intră". "Creează unul" switches the same form to sign-up and adds the name field. The sheet title ("Intră în cont" or "Creează un cont") uses `header` (24). The password uses `passwordToggle` and is hidden again when switching forms |
 | 2 | Projects | `/` | `02-projects.png` | List of `ProjectCard`. At the bottom, "Am un cod" and "Proiect nou". The avatar opens the profile |
 | 3 | Add project | `/project/new` | `03-add-project.png` | `Segmented` with "Creează" (name, description, due date, color) and "Intră cu un cod" (6-character uppercase field). "Am un cod" opens the second option |
-| 4 | Dashboard | `/project/[id]` | `04-dashboard.png` | Project color background with the percentage and `ProgressPills`. `bg` sheet with the 3 tasks due soonest, the members and the invite code to share. The menu lets the user edit, leave or delete the project |
+| 4 | Dashboard | `/project/[id]` | `04-dashboard.png` | Project color background with the percentage and `ProgressPills`. `bg` sheet with the 3 tasks due soonest, the members and the invite code to share. The name fits on one line with an ellipsis. The menu lets any member edit the project, a member who is not the owner leave it and only the owner delete it. Leaving and deleting ask for confirmation with `ConfirmDialog` and return to Projects |
+| 4b | Edit project | `/project/[id]/edit` | none | The "Creează" form of Add project, filled with the project data, with the title "Editează proiectul" and "Salvează". Opened from the dashboard menu |
 | 5 | Tasks, list | `/project/[id]/tasks` | `05-tasks-list.png` | Groups În lucru, De făcut and Gata, with Gata collapsed. Filter "Toate" or "Ale mele". Floating button "Sarcină" |
 | 6 | Tasks, board | same route | `06-tasks-board.png` | Three 286 px `surface` columns that scroll horizontally. Column headers: `lilac`, `lemon` and `mint`, with `ink` text. A task changes column from its detail screen; there is no drag and drop. Columns cannot be edited |
 | 7 | Task detail | `/project/[id]/tasks/[taskId]` | `07-task-detail.png` | Title, state, assignee, due date, description and subtasks. "Salvează" fixed at the bottom. The menu lets the user delete the task, with confirmation. Also used to create a task |
@@ -131,7 +134,7 @@ The chosen view, filter and segmented options are kept while the app is open.
 - Short sentences, informal second person: "Adaugă prima sarcină".
 - A button says what it does: "Creează proiectul", not "OK".
 - An error says what to do: "Verifică internetul și încearcă din nou."
-- Dates: "Azi", "Mâine", "Ieri"; otherwise "9 ian.". Times use the 24-hour format.
+- Dates: "Azi", "Mâine", "Ieri"; otherwise "9 ian.", and "9 ian. 2028" when the year is not the current one. Times use the 24-hour format.
 - Plurals: "1 sarcină", "7 sarcini", "20 de sarcini".
 
 Errors on Login and Profile. A field error appears below its field in `error` (`meta`); a server error appears above the button in `error` (`label`).

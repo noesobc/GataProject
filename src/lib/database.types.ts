@@ -353,6 +353,7 @@ export type Database = {
         Returns: string
       }
       is_member: { Args: { target_project_id: string }; Returns: boolean }
+      join_project: { Args: { code: string }; Returns: string }
       shares_project_with: { Args: { other_user_id: string }; Returns: boolean }
     }
     Enums: {

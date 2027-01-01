@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { colors, radius, space, type } from '@/theme';
 
-type ButtonVariant = 'primary' | 'secondary' | 'onColor';
+type ButtonVariant = 'primary' | 'secondary' | 'onColor' | 'destructive';
 
 type ButtonProps = {
   label: string;
@@ -18,6 +18,7 @@ const variantStyles = {
   primary: { backgroundColor: colors.primary, borderColor: colors.primary, color: colors.ink },
   secondary: { backgroundColor: 'transparent', borderColor: colors.text, color: colors.text },
   onColor: { backgroundColor: colors.ink, borderColor: colors.ink, color: colors.white },
+  destructive: { backgroundColor: colors.error, borderColor: colors.error, color: colors.ink },
 } as const;
 
 export function Button({ label, onPress, variant = 'primary', icon: Icon, loading = false, disabled = false }: ButtonProps) {

@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 // Runs against the hosted Supabase project with two real users (CNF3).
-// User A owns a project; user B is an outsider. Run with `npm run test:permissions`.
+// User A owns a project; user B starts as an outsider, then joins with the invite
+// code and leaves again. Run with `npm run test:permissions`.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database } from '../../src/lib/database.types';
@@ -10,6 +11,8 @@ type TableName = keyof Database['public']['Tables'];
 
 const PERMISSION_DENIED = '42501';
 const FOREIGN_KEY_VIOLATION = '23503';
+// Raised by join_project for a code that matches no project.
+const NO_DATA_FOUND = 'P0002';
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -208,9 +211,101 @@ describe('outsider', () => {
   });
 });
 
+// Runs after 'outsider': B joins with the code, acts as a member and leaves again.
+// The tests depend on each other and run in order.
+describe('member who joined with the code', () => {
+  let inviteCode: string;
+
+  beforeAll(async () => {
+    const { data, error } = await a.from('projects').select('invite_code').eq('id', projectId).single();
+    if (error) throw error;
+    inviteCode = data.invite_code;
+  });
+
+  it('cannot see the project before joining', async () => {
+    const { data, error } = await b.from('projects').select('id').eq('id', projectId);
+    expect(error).toBeNull();
+    expect(data).toEqual([]);
+  });
+
+  it('joins with the code, ignoring case and spaces', async () => {
+    const typed = ` ${inviteCode.slice(0, 3).toLowerCase()} ${inviteCode.slice(3)} `;
+    const { data, error } = await b.rpc('join_project', { code: typed });
+    expect(error).toBeNull();
+    expect(data).toBe(projectId);
+  });
+
+  it('sees the project and its members', async () => {
+    const project = await b.from('projects').select('id').eq('id', projectId);
+    expect(project.error).toBeNull();
+    expect(project.data).toHaveLength(1);
+
+    const members = await b.from('project_members').select('user_id').eq('project_id', projectId);
+    expect(members.data?.map((m) => m.user_id).sort()).toEqual([aId, bId].sort());
+  });
+
+  it('can edit the project', async () => {
+    const { data, error } = await b
+      .from('projects')
+      .update({ name: 'Edited by member' })
+      .eq('id', projectId)
+      .select('name');
+    expect(error).toBeNull();
+    expect(data).toEqual([{ name: 'Edited by member' }]);
+  });
+
+  it('cannot delete the project', async () => {
+    const { data, error } = await b.from('projects').delete().eq('id', projectId).select();
+    expect(error).toBeNull();
+    expect(data).toEqual([]);
+
+    const project = await a.from('projects').select('id').eq('id', projectId);
+    expect(project.data).toHaveLength(1);
+  });
+
+  it('does not become a member twice when using the code again', async () => {
+    const { data, error } = await b.rpc('join_project', { code: inviteCode });
+    expect(error).toBeNull();
+    expect(data).toBe(projectId);
+
+    const members = await a.from('project_members').select('user_id').eq('project_id', projectId);
+    expect(members.data).toHaveLength(2);
+  });
+
+  it('fails with a code that does not exist', async () => {
+    // The code alphabet has no 0, so this code can never be generated.
+    const { data, error } = await b.rpc('join_project', { code: '000000' });
+    expect(data).toBeNull();
+    expect(error?.code).toBe(NO_DATA_FOUND);
+  });
+
+  it('stops seeing the project after leaving', async () => {
+    const left = await b
+      .from('project_members')
+      .delete()
+      .eq('project_id', projectId)
+      .eq('user_id', bId)
+      .select('user_id');
+    expect(left.error).toBeNull();
+    expect(left.data).toEqual([{ user_id: bId }]);
+
+    const project = await b.from('projects').select('id').eq('id', projectId);
+    expect(project.error).toBeNull();
+    expect(project.data).toEqual([]);
+
+    const members = await a.from('project_members').select('user_id').eq('project_id', projectId);
+    expect(members.data).toEqual([{ user_id: aId }]);
+  });
+});
+
 describe('anonymous client', () => {
   it.each(tables)('has no access to %s', async (table) => {
     const { error } = await newClient().from(table).select('*').limit(1);
+    expect(error?.code).toBe(PERMISSION_DENIED);
+  });
+
+  it('cannot join a project', async () => {
+    const { error } = await newClient().rpc('join_project', { code: 'ABCDEF' });
     expect(error?.code).toBe(PERMISSION_DENIED);
   });
 });

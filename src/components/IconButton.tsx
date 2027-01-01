@@ -8,19 +8,21 @@ type IconButtonProps = {
   accessibilityLabel: string;
   onPress: () => void;
   onColor?: boolean;
+  // Inside a surface card, where the default surface fill would not show.
+  onSurface?: boolean;
 };
 
-export function IconButton({ icon: Icon, accessibilityLabel, onPress, onColor = false }: IconButtonProps) {
+export function IconButton({ icon: Icon, accessibilityLabel, onPress, onColor = false, onSurface = false }: IconButtonProps) {
+  let backgroundColor: string = colors.surface;
+  if (onColor) backgroundColor = colors.white;
+  else if (onSurface) backgroundColor = colors.raised;
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: onColor ? colors.white : colors.surface },
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.button, { backgroundColor }, pressed && styles.pressed]}
     >
       <Icon size={22} strokeWidth={2} color={onColor ? colors.ink : colors.text} />
     </Pressable>
