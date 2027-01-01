@@ -21,10 +21,6 @@ export default function ProjectsScreen() {
       <Link href="/profile" style={styles.link}>
         {strings.projects.profile}
       </Link>
-      {/* Temporary: remove with the components preview screen. */}
-      <Link href="/components-preview" style={styles.link}>
-        {strings.componentsPreview.link}
-      </Link>
     </SafeAreaView>
   );
 }
